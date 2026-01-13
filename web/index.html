@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="智能排班系统">
+  <meta name="theme-color" content="#0a0e27">
+  <title>智能排班系统</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0a0e27;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    #root {
+      width: 100%;
+      height: 100%;
+      background: #0a0e27;
+    }
+    
+    /* 修复 Web 端输入框问题 */
+    input, textarea {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      outline: none;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      padding: 0;
+      margin: 0;
+    }
+    
+    /* 确保输入框可编辑 */
+    input:focus, textarea:focus {
+      outline: none;
+    }
+    
+    /* 修复按钮点击问题 */
+    button {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+    
+    /* 确保按钮可点击 */
+    button:active {
+      opacity: 0.8;
+    }
+    
+    /* 滚动条样式 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+    
+    /* 确保 React Native Web 组件正确显示 */
+    #root > div {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    // 修复 Web 端输入框和按钮的兼容性问题
+    document.addEventListener('DOMContentLoaded', function() {
+      // 确保所有输入框都可以正常输入
+      document.addEventListener('input', function(e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+          e.target.style.webkitUserSelect = 'text';
+          e.target.style.userSelect = 'text';
+        }
+      }, true);
+      
+      // 修复按钮点击事件
+      document.addEventListener('click', function(e) {
+        const target = e.target;
+        if (target.tagName === 'BUTTON' || target.closest('button')) {
+          e.preventDefault();
+          e.stopPropagation();
+          const button = target.tagName === 'BUTTON' ? target : target.closest('button');
+          if (button) {
+            button.click();
+          }
+        }
+      }, true);
+      
+      // 防止双击选中文本
+      document.addEventListener('mousedown', function(e) {
+        if (e.detail > 1) {
+          e.preventDefault();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
