@@ -3,6 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Organization } from '../types';
 
+
 const STORAGE_KEY = '@smart_shift_scheduler';
 const ADMIN_KEY = '@smart_shift_admin';
 const ADMIN_PASSWORD = 'admin123456'; // 默认管理员密码，可以后续修改

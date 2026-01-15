@@ -182,6 +182,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
     );
   }
 
+  const handleDeleteRoom = async (room: Room) => {
+    if (!org) return;
+    if (!isAdmin) {
+      Alert.alert('权限不足', '只有管理员可以删除房间');
+      return;
+    }
+
+    Alert.alert('确认删除', `确定要删除房间“${room.name}”吗？\n\n注意：删除房间将同时删除该房间的排班数据。`, [
+      { text: '取消', style: 'cancel' },
+      {
+        text: '删除',
+        style: 'destructive',
+        onPress: async () => {
+          const updatedOrg: Organization = {
+            ...org,
+            rooms: org.rooms.filter(r => r.id !== room.id),
+            roomSchedules: (org.roomSchedules || []).filter(rs => rs.roomId !== room.id),
+          };
+          await saveOrganization(updatedOrg);
+          setOrg(updatedOrg);
+        },
+      },
+    ]);
+  };
+
   const renderRoomCard = (room: Room) => {
     const dutyInfo = getCurrentDutyInfo(room, org, currentDate);
     const { currentShift, onDutyPersons } = dutyInfo;
@@ -206,6 +231,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
             >
               <MaterialCommunityIcons name="pencil" size={20} color={colors.primary} />
             </TouchableOpacity>
+            {isAdmin && (
+              <TouchableOpacity
+                style={[styles.editButton, { backgroundColor: colors.error + '20' }]}
+                onPress={() => handleDeleteRoom(room)}
+              >
+                <MaterialCommunityIcons name="trash-can-outline" size={20} color={colors.error} />
+              </TouchableOpacity>
+            )}
           </View>
         </View>
 

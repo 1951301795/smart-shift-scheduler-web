@@ -16,7 +16,7 @@ import { colors, spacing, fontSize, borderRadius, shadows } from '../theme/color
 
 import { Card } from '../components/Card';
 import { GradientButton } from '../components/GradientButton';
-import { getOrganization, saveOrganization, subscribeOrganization } from '../utils/storage';
+import { getOrganization, saveOrganization, subscribeOrganization, deleteOrganization } from '../utils/storage';
 import { isOrgAdminLoggedIn, loginOrgAdmin, logoutOrgAdmin } from '../utils/auth';
 import { Organization, Person } from '../types';
 import * as DocumentPicker from 'expo-document-picker';
@@ -121,6 +121,36 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ route, navigatio
             } catch (error) {
               console.error('Logout error:', error);
               Alert.alert('错误', '登出时发生错误');
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleDeleteOrg = async () => {
+    if (!org) return;
+    if (!isAdmin) {
+      Alert.alert('权限不足', '只有管理员可以删除单位');
+      return;
+    }
+
+    Alert.alert(
+      '确认删除单位',
+      `确定要删除单位“${org.name}”吗？\n\n此操作不可恢复，单位内的房间、人员与排班数据都会被删除。`,
+      [
+        { text: '取消', style: 'cancel' },
+        {
+          text: '删除',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteOrganization(orgId);
+              Alert.alert('成功', '单位已删除');
+              navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+            } catch (e) {
+              console.error('删除单位失败:', e);
+              Alert.alert('错误', '删除单位失败，请重试');
             }
           },
         },
@@ -545,6 +575,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ route, navigatio
             title="修改单位名称"
             variant="secondary"
             onPress={() => setShowEditOrgModal(true)}
+            style={styles.actionButton}
+            disabled={!isAdmin}
+          />
+
+          <GradientButton
+            title="删除单位"
+            variant="secondary"
+            onPress={handleDeleteOrg}
             style={styles.actionButton}
             disabled={!isAdmin}
           />
