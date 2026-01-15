@@ -555,7 +555,13 @@ export const AutoScheduleScreen: React.FC<AutoScheduleScreenProps> = ({ route, n
                       value={tempDateValue}
                       mode={pickerMode}
                       display="spinner"
-                      onChange={(_, date) => {
+                      onChange={(event, date) => {
+                        if (Platform.OS === 'android') {
+                          if (event.type === 'set' && date) {
+                            setTempDateValue(date);
+                          }
+                          return;
+                        }
                         if (date) setTempDateValue(date);
                       }}
                       themeVariant="dark"

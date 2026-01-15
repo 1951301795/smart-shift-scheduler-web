@@ -387,6 +387,12 @@ export const ScheduleDetailScreen: React.FC<ScheduleDetailScreenProps> = ({
                       mode="date"
                       display="spinner"
                       onChange={(event, date) => {
+                        if (Platform.OS === 'android') {
+                          if (event.type === 'set' && date) {
+                            setDatePickerInitialDate(date);
+                          }
+                          return;
+                        }
                         if (date) {
                           setDatePickerInitialDate(date);
                         }

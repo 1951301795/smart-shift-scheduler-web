@@ -465,7 +465,13 @@ const confirmLeavePicker = () => {
               value={tempPickerDate}
               mode={activePicker === 'startDate' || activePicker === 'endDate' ? 'date' : 'time'}
               display="spinner"
-              onChange={(_, date) => {
+              onChange={(event, date) => {
+                if (Platform.OS === 'android') {
+                  if (event.type === 'set' && date) {
+                    setTempPickerDate(date);
+                  }
+                  return;
+                }
                 if (date) setTempPickerDate(date);
               }}
               locale="zh-CN"
