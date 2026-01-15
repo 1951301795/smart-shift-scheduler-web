@@ -192,8 +192,10 @@ export const AutoScheduleScreen: React.FC<AutoScheduleScreenProps> = ({ route, n
     setPickerMode(isDateField ? 'date' : 'time');
 
     if (isDateField) {
-      // 日期选择器打开时，先停留在当前日期
-      setTempDateValue(new Date());
+      // Android 下 DateTimePicker spinner 如果每次都用 new Date()，会导致打开时跳到“今天”并产生视觉错乱
+      // 这里应该回显当前已选值（默认当天）
+      const current = (rule[field] as Date | undefined) ? new Date(rule[field] as Date) : new Date();
+      setTempDateValue(current);
     } else {
       const timeString = (rule[field] as string) || (field === 'startTime' ? '08:00' : '20:00');
       setTempDateValue(parse(timeString, 'HH:mm', new Date()));
@@ -657,7 +659,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: { color: colors.textSecondary, fontSize: fontSize.sm, marginBottom: spacing.xs },
   fieldValue: { color: colors.text, fontSize: fontSize.md, fontWeight: '600' },
-  fieldHint: { color: colors.textTertiary, fontSize: fontSize.xs, marginTop: spacing.xs, flexWrap: 'wrap', maxWidth: '100%' },
+  fieldHint: { color: colors.text, opacity: 0.75, fontSize: fontSize.xs, marginTop: spacing.xs, flexWrap: 'wrap', maxWidth: '100%' },
   selectAllButton: {
     flexDirection: 'row',
     alignItems: 'center',

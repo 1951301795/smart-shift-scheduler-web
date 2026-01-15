@@ -1,6 +1,7 @@
 {
   "cli": {
-    "version": ">= 5.0.0"
+    "version": ">= 5.0.0",
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
@@ -19,6 +20,14 @@
       },
       "ios": {
         "buildConfiguration": "Release"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://eegzkhrnhzhwyvsrxtom.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_nYRz1NbqX97GTTIRSGiljQ_pZf8Urye",
+        "EXPO_PUBLIC_PROVIDER": "supabase",
+        "NODE_ENV": "production",
+        "EAS_SKIP_AUTO_FINGERPRINT": "true",
+        "EAS_REMOVE_JFROG_WAIT_MS": "600000"
       }
     }
   },

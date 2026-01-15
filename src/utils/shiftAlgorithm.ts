@@ -34,6 +34,20 @@ export function isPersonOnLeave(
   return leaves.some(leave =>
     leave.personId === personId &&
     leave.status === 'approved' &&
+    leave.type === 'leave' &&
+    isWithinInterval(date, { start: leave.startDate, end: leave.endDate })
+  );
+}
+
+export function isPersonOnTransfer(
+  personId: string,
+  date: Date,
+  leaves: Leave[]
+): boolean {
+  return leaves.some(leave =>
+    leave.personId === personId &&
+    leave.status === 'approved' &&
+    leave.type === 'transfer' &&
     isWithinInterval(date, { start: leave.startDate, end: leave.endDate })
   );
 }
@@ -247,6 +261,7 @@ export function calculatePersonStatus(personId: string, org: Organization, curre
   const allDutyInfo = getAllCurrentDutyInfo(org, currentDate);
   const isOnDuty = allDutyInfo.some(info => info.onDutyPersons.some(p => p.id === personId));
   const isOnLeave = isPersonOnLeave(personId, currentDate, org.leaves);
+  const isOnTransfer = isPersonOnTransfer(personId, currentDate, org.leaves);
   let currentShiftStartTime: Date | undefined, currentShiftEndTime: Date | undefined;
 
   if (isOnDuty) {
@@ -345,8 +360,9 @@ export function calculatePersonStatus(personId: string, org: Organization, curre
   return {
     personId,
     isOnDuty,
-    isResting: !isOnDuty && !isOnLeave && !hasUpcomingShiftToday,
+    isResting: !isOnDuty && !isOnLeave && !isOnTransfer && !hasUpcomingShiftToday,
     isOnLeave,
+    isOnTransfer,
     hasUpcomingShiftToday,
     currentShiftStartTime,
     currentShiftEndTime,

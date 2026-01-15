@@ -12,20 +12,40 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.smartshift.scheduler"
     },
+    "icon": "./assets/icon.png",
     "android": {
       "package": "com.smartshift.scheduler",
+      "versionCode": 1,
+      "permissions": [],
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#0a0e27"
-      },
-      "permissions": []
+        "foregroundImage": "./assets/adaptive-icon-foreground.png",
+        "backgroundImage": "./assets/adaptive-icon-background.png"
+      }
     },
     "web": {
       "bundler": "metro",
       "output": "single"
     },
+    "updates": {
+      "enabled": true,
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/715fc453-b166-4716-9f39-2c15c2a13839"
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
     "plugins": [
-      "expo-font"
-    ]
+      "expo-font",
+      "expo-updates"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "715fc453-b166-4716-9f39-2c15c2a13839"
+      },
+      "EXPO_PUBLIC_SUPABASE_URL": "https://eegzkhrnhzhwyvsrxtom.supabase.co",
+      "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_nYRz1NbqX97GTTIRSGiljQ_pZf8Urye",
+      "EXPO_PUBLIC_PROVIDER": "supabase"
+    },
+    "owner": "1951301795"
   }
 }

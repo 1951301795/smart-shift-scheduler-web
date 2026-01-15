@@ -3,19 +3,20 @@
 
 import type { Organization } from '../types';
 
-let _client: any = null;
+import Constants from 'expo-constants';
 
-function getEnv(key: string): string | undefined {
-  const env = (typeof process !== 'undefined' && (process as any).env) || ({} as any);
-  return env[key];
-}
+let _client: any = null;
 
 export async function initSupabase() {
   if (_client) return _client;
-  // 使用新的配置（与 src/config/supabase.ts 保持一致）
-  const url = getEnv('EXPO_PUBLIC_SUPABASE_URL') || 'https://eegzkhrnhzhwyvsrxtom.supabase.co';
-  const anon = getEnv('EXPO_PUBLIC_SUPABASE_ANON_KEY') || 'sb_publishable_nYRz1NbqX97GTTIRSGiljQ_pZf8Urye';
-  if (!url || !anon) throw new Error('缺少 Supabase 配置：EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY');
+
+  const url = Constants.expoConfig?.extra?.EXPO_PUBLIC_SUPABASE_URL as string;
+  const anon = Constants.expoConfig?.extra?.EXPO_PUBLIC_SUPABASE_ANON_KEY as string;
+
+  if (!url || !anon) {
+    throw new Error('缺少 Supabase 配置：EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY 未在 app.json extra 或 EAS env 中配置');
+  }
+
   const { createClient } = await import('@supabase/supabase-js');
   _client = createClient(url, anon, {
     auth: { persistSession: false },
@@ -90,6 +91,32 @@ export async function listOrganizationsSupabase(): Promise<Organization[]> {
 }
 
 // -------- Realtime 订阅 --------
+export async function subscribeOrganizationsSupabase(cb: (orgs: Organization[]) => void): Promise<() => void> {
+  const supabase = await initSupabase();
+  // 先推送一次当前值
+  listOrganizationsSupabase().then(cb).catch(() => cb([]));
+
+  const channel = supabase
+    .channel('organizations_list')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'organizations' },
+      (payload: any) => {
+        // 收到任何变更后，都重新拉取整个列表
+        // 这是最简单的实现，对于列表不大的情况足够高效
+        listOrganizationsSupabase().then(cb).catch(() => cb([]));
+      }
+    )
+    .subscribe(status => {
+      // 可选：处理订阅状态
+      // console.log('Supabase organizations list channel status:', status)
+    });
+
+  return () => {
+    try { supabase.removeChannel(channel); } catch { /* noop */ }
+  };
+}
+
 export async function subscribeOrganizationSupabase(orgId: string, cb: (org: Organization | null) => void): Promise<() => void> {
   const supabase = await initSupabase();
   // 先推送一次当前值

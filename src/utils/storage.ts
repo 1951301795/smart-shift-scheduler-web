@@ -7,10 +7,12 @@ const STORAGE_KEY = '@smart_shift_scheduler';
 const ADMIN_KEY = '@smart_shift_admin';
 const ADMIN_PASSWORD = 'admin123456'; // 默认管理员密码，可以后续修改
 
+import Constants from 'expo-constants';
+
 // 云端提供商与开关
-const ENV = (typeof process !== 'undefined' && (process as any).env) || ({} as any);
+const providerFromConstants = Constants.expoConfig?.extra?.EXPO_PUBLIC_PROVIDER as string | undefined;
 const PROVIDER: 'supabase' | 'firebase' | 'leancloud' | 'local' =
-  ENV.EXPO_PUBLIC_PROVIDER?.toLowerCase?.() || (ENV.EXPO_PUBLIC_FIREBASE_PROJECT_ID ? 'firebase' : 'local');
+  (providerFromConstants?.toLowerCase() as any) || 'local';
 const USE_CLOUD = PROVIDER !== 'local';
 
 // 本地订阅器（仅在本地模式下用于同设备内的实时通知）

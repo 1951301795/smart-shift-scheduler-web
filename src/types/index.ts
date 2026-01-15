@@ -50,6 +50,7 @@ export interface PersonStatus {
   isOnDuty: boolean;
   isResting: boolean;
   isOnLeave: boolean;
+  isOnTransfer?: boolean;
   hasUpcomingShiftToday?: boolean; // 当天是否还有后续班次
   currentShiftStartTime?: Date;
   currentShiftEndTime?: Date;

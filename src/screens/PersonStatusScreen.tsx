@@ -13,6 +13,7 @@ import {
   Modal,
   Pressable,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, spacing, fontSize, borderRadius } from '../theme/colors';
@@ -54,7 +55,7 @@ const StatFilterCard: React.FC<StatFilterCardProps> = ({
       <View style={styles.statCardContent}>
         <MaterialCommunityIcons name={icon} size={24} color={iconColor} />
         <View style={styles.statTextContainer}>
-          <Text style={[styles.statLabel, isActive && styles.statLabelActive]}>{label}</Text>
+          <Text style={[styles.statLabel, isActive && styles.statLabelActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{label}</Text>
           <Text style={[styles.statValue, isActive && styles.statValueActive]}>{count}</Text>
         </View>
       </View>
@@ -68,6 +69,7 @@ interface PersonStatusScreenProps {
 }
 
 export const PersonStatusScreen: React.FC<PersonStatusScreenProps> = ({ route, navigation }) => {
+  const insets = useSafeAreaInsets();
   const orgId = route.params?.orgId || navigation.getParent()?.getState()?.routes[navigation.getParent()?.getState()?.index || 0]?.params?.orgId;
   const [org, setOrg] = useState<Organization | null>(null);
   const [statuses, setStatuses] = useState<PersonStatus[]>([]);
@@ -260,6 +262,13 @@ export const PersonStatusScreen: React.FC<PersonStatusScreenProps> = ({ route, n
 
   const handleConfirmBatchDelete = async () => {
     if (!org) return;
+
+    if (!isAdmin) {
+      Alert.alert('权限不足', '只有管理员可以删除人员');
+      setBatchDeleteModalVisible(false);
+      return;
+    }
+
     try {
       const updatedOrg = {
         ...org,
@@ -473,7 +482,7 @@ export const PersonStatusScreen: React.FC<PersonStatusScreenProps> = ({ route, n
               isSelected={selectedPersonIds.includes(person.id)}
               onSelectionChange={handleToggleSelection}
               onPress={() => navigation.navigate('PersonDetail', { orgId, personId: person.id })}
-              onDelete={() => handleDeletePerson(person.id)}
+              onDelete={isAdmin ? () => handleDeletePerson(person.id) : undefined}
               onEditRestDay={isAdmin ? handleEditRestDay : undefined}
             />
           );
@@ -481,7 +490,12 @@ export const PersonStatusScreen: React.FC<PersonStatusScreenProps> = ({ route, n
       </ScrollView>
 
       {isSelectionMode && (
-        <View style={styles.batchActionsContainer}>
+        <View
+          style={[
+            styles.batchActionsContainer,
+            { paddingBottom: spacing.xl + (insets?.bottom || 0) },
+          ]}
+        >
           <TouchableOpacity
             style={styles.batchSelectAllButton}
             onPress={handleSelectAll}
@@ -583,13 +597,13 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: fontSize.xl, fontWeight: '700' },
   scrollView: { flex: 1 },
   scrollContent: { paddingHorizontal: spacing.lg, paddingBottom: 80, gap: spacing.md },
-  batchActionsContainer: { position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: spacing.lg, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border },
-  batchSelectAllButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primary + '20' },
-  batchSelectAllText: { color: colors.primary, fontSize: fontSize.sm, fontWeight: '600' },
-  selectionCount: { color: colors.textSecondary, fontSize: fontSize.sm },
-  batchDeleteButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.error, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: borderRadius.md },
+  batchActionsContainer: { position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.xl, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border },
+  batchSelectAllButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primary + '20' },
+  batchSelectAllText: { color: colors.primary, fontSize: fontSize.sm, fontWeight: '600', flexShrink: 1 },
+  selectionCount: { flex: 1, textAlign: 'center', color: colors.textSecondary, fontSize: fontSize.sm },
+  batchDeleteButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, backgroundColor: colors.error, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: borderRadius.md },
   batchDeleteButtonDisabled: { backgroundColor: colors.textTertiary },
-  batchDeleteButtonText: { color: colors.text, fontSize: fontSize.md, fontWeight: '600' },
+  batchDeleteButtonText: { color: colors.text, fontSize: fontSize.md, fontWeight: '600', flexShrink: 1 },
   searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, marginHorizontal: spacing.lg, marginBottom: spacing.md, paddingHorizontal: spacing.md, borderRadius: borderRadius.md, gap: spacing.sm },
   searchInput: { flex: 1, color: colors.text, fontSize: fontSize.md, paddingVertical: spacing.md },
   statsContainer: { 

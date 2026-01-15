@@ -587,23 +587,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ route, navigatio
           />
           </Card>
 
-        {/* 其他设置 */}
-        <Card style={styles.sectionCard}>
-          <View style={styles.sectionHeader}>
-            <MaterialCommunityIcons name="cog" size={24} color={colors.primary} />
-            <Text style={styles.sectionTitle}>其他设置</Text>
-          </View>
-          
-          <TouchableOpacity style={styles.settingItem}>
-            <Text style={styles.settingItemText}>关于应用</Text>
-            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textSecondary} />
-        </TouchableOpacity>
 
-          <TouchableOpacity style={styles.settingItem}>
-            <Text style={styles.settingItemText}>帮助与反馈</Text>
-            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textSecondary} />
-          </TouchableOpacity>
-          </Card>
       </ScrollView>
 
       {/* 管理员登录模态框 */}

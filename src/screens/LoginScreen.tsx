@@ -35,6 +35,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
   const [adminModalVisible, setAdminModalVisible] = useState(false);
   const [adminPassword, setAdminPassword] = useState('');
+  const [hasRealtimeOrgs, setHasRealtimeOrgs] = useState(false);
 
   useEffect(() => {
     loadOrgs();
@@ -46,6 +47,46 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     });
     return unsubscribe;
   }, [navigation]);
+
+  useEffect(() => {
+    let unsub: undefined | (() => void);
+    let cancelled = false;
+    let pollTimer: any;
+
+    (async () => {
+      try {
+        const ENV = (typeof process !== 'undefined' && (process as any).env) || ({} as any);
+        const provider = (ENV.EXPO_PUBLIC_PROVIDER || '').toString().toLowerCase();
+        if (provider !== 'supabase') return;
+
+        const { subscribeOrganizationsSupabase, listOrganizationsSupabase } = await import('../utils/cloud-supabase');
+
+        // 轮询兜底：即使 Realtime 不可用，也能在几秒内同步到最新单位列表
+        pollTimer = setInterval(async () => {
+          try {
+            const orgs = await listOrganizationsSupabase();
+            if (!cancelled) setOrganizations(orgs);
+          } catch {
+            // ignore
+          }
+        }, 5000);
+
+        unsub = await subscribeOrganizationsSupabase((orgs) => {
+          if (cancelled) return;
+          setOrganizations(orgs);
+          setHasRealtimeOrgs(true);
+        });
+      } catch {
+        // 订阅失败则靠 focus 刷新 + 轮询兜底
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (pollTimer) clearInterval(pollTimer);
+      if (unsub) unsub();
+    };
+  }, []);
 
   const loadOrgs = async () => {
     const orgs = await loadOrganizations();
@@ -129,8 +170,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               />
             </LinearGradient>
           </View>
-          <Text style={styles.title}>智能排班系统</Text>
-          <Text style={styles.subtitle}>Smart Shift Scheduler</Text>
+          <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>智能排班系统</Text>
+          <Text style={styles.subtitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>Smart Shift Scheduler</Text>
         </View>
 
         {/* 单位选择 */}
@@ -320,6 +361,9 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xxxl,
     fontWeight: '700',
     marginBottom: spacing.xs,
+    flexShrink: 1,
+    width: '100%',
+    textAlign: 'center',
   },
   subtitle: {
     color: colors.textSecondary,

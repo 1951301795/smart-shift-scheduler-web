@@ -256,8 +256,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
     <View style={styles.container}>
       {/* 顶部导航栏 */}
       <View style={styles.navigationBar}>
-        <Text style={styles.navTitle}>{org.name}</Text>
-        <TouchableOpacity 
+        <TouchableOpacity
+          style={styles.switchOrgButton}
+          onPress={() => navigation.navigate('Login')}
+        >
+          <MaterialCommunityIcons name="swap-horizontal" size={20} color={colors.text} />
+          <Text style={styles.switchOrgText}>切换单位</Text>
+        </TouchableOpacity>
+        <Text style={styles.navTitle} numberOfLines={1}>{org.name}</Text>
+        <TouchableOpacity
           style={styles.settingsButton}
           onPress={() => navigation.navigate('Settings', { orgId })}
         >
@@ -349,6 +356,18 @@ const styles = StyleSheet.create({
     fontSize: fontSize.lg,
     fontWeight: 'bold',
     color: colors.text,
+  },
+  switchOrgButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    padding: spacing.xs,
+    maxWidth: 120,
+  },
+  switchOrgText: {
+    color: colors.text,
+    fontSize: fontSize.sm,
+    fontWeight: '600',
   },
   settingsButton: {
     padding: spacing.xs,

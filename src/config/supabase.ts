@@ -4,12 +4,17 @@
 import { createClient } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import Constants from 'expo-constants';
+
 // Supabase 配置
-// 优先使用环境变量，如果没有则使用默认值（仅用于开发测试）
-// ⚠️ 生产环境请务必使用环境变量，不要将密钥提交到 Git
-const ENV = (typeof process !== 'undefined' && (process as any).env) || ({} as any);
-const SUPABASE_URL = ENV.EXPO_PUBLIC_SUPABASE_URL || 'https://eegzkhrnhzhwyvsrxtom.supabase.co';
-const SUPABASE_ANON_KEY = ENV.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_nYRz1NbqX97GTTIRSGiljQ_pZf8Urye';
+// 生产环境必须通过 Expo/EAS 注入 EXPO_PUBLIC_* 环境变量（会打包进 JS 产物，属于可公开信息）。
+// 不要在仓库中写死真实生产配置，避免不可控。
+const SUPABASE_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_SUPABASE_URL as string;
+const SUPABASE_ANON_KEY = Constants.expoConfig?.extra?.EXPO_PUBLIC_SUPABASE_ANON_KEY as string;
+
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  throw new Error('[supabase] 缺少 EXPO_PUBLIC_SUPABASE_URL 或 EXPO_PUBLIC_SUPABASE_ANON_KEY，请在 app.json extra 或 EAS env 中配置。');
+}
 
 // 创建 Supabase 客户端
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {

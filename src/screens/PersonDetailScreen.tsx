@@ -192,9 +192,13 @@ export const PersonDetailScreen: React.FC<PersonDetailScreenProps> = ({ route, n
 
 const openLeavePicker = (field: LeavePickerField) => {
   setActivePicker(field);
-  // 日期选择器打开时，先停留在当前日期
-  if (field === 'startDate' || field === 'endDate') {
-    setTempPickerDate(new Date());
+
+  // Android 下 DateTimePicker spinner 每次用 new Date() 会导致打开时跳到“今天”并显得弹窗错乱
+  // 这里应该回显当前已选值
+  if (field === 'startDate') {
+    setTempPickerDate(new Date(leaveStart));
+  } else if (field === 'endDate') {
+    setTempPickerDate(new Date(leaveEnd));
   } else {
     const target = field.startsWith('start') ? leaveStart : leaveEnd;
     setTempPickerDate(new Date(target));
@@ -265,6 +269,7 @@ const confirmLeavePicker = () => {
 
   const getStatusInfo = () => {
     if (status.isOnLeave) return { icon: 'beach', label: '请假中', color: colors.warning };
+    if (status.isOnTransfer) return { icon: 'calendar-sync', label: '调休中', color: colors.accent };
     if (status.isOnDuty) return { icon: 'shield-account', label: '值班中', color: colors.success };
     return { icon: 'sleep', label: '休息中', color: colors.secondary };
   };
