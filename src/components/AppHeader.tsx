@@ -13,7 +13,7 @@ type Props = {
   right?: React.ReactNode;
 };
 
-export const AppHeader: React.FC<Props> = ({ title, subtitle, onBack, right }) => {
+export const AppHeader: React.FC<Props> = ({ title, subtitle, onBack, left, right }) => {
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'ios' ? Math.max(insets.top, 14) : Math.max(insets.top, 8);
 

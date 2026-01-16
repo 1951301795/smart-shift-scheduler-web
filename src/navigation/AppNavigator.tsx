@@ -24,7 +24,10 @@ const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 // 主界面底部导航
-const MainTabs = () => {
+const MainTabs = ({ route }: any) => {
+  // 从父路由获取orgId参数，并传递给所有子Screen
+  const orgId = route?.params?.orgId;
+  
   return (
     <Tab.Navigator
       screenOptions={{
@@ -47,6 +50,7 @@ const MainTabs = () => {
       <Tab.Screen
         name="Home"
         component={HomeScreen}
+        initialParams={{ orgId }}
         options={{
           tabBarLabel: '首页',
           tabBarIcon: ({ color, size }) => (
@@ -57,6 +61,7 @@ const MainTabs = () => {
       <Tab.Screen
         name="PersonStatus"
         component={PersonStatusScreen}
+        initialParams={{ orgId }}
         options={{
           tabBarLabel: '人员',
           tabBarIcon: ({ color, size }) => (

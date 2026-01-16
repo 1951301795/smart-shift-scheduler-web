@@ -41,7 +41,10 @@ const getBeijingTime = (): Date => {
 
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => {
-  const orgId = route.params?.orgId || navigation.getParent()?.getState()?.routes[navigation.getParent()?.getState()?.index || 0]?.params?.orgId;
+  // 改进orgId获取逻辑：优先从route.params获取，然后尝试从父路由获取
+  const orgId = route?.params?.orgId || 
+    (navigation.getParent?.()?.getState?.()?.routes?.[navigation.getParent?.()?.getState?.()?.index || 0]?.params?.orgId);
+  
   const [org, setOrg] = useState<Organization | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [currentDate, setCurrentDate] = useState(getBeijingTime());
@@ -50,15 +53,29 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
   const [newRoomName, setNewRoomName] = useState('');
   const [editingRoom, setEditingRoom] = useState<Room | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  // 
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (orgId) {
-      loadData();
-      checkAdminStatus();
+    if (!orgId) {
+      setError('未找到单位ID，请重新登录');
+      return;
     }
+    
+    setError(null);
+    loadData().catch(err => {
+      console.error('加载数据失败:', err);
+      setError('加载数据失败，请重试');
+    });
+    checkAdminStatus().catch(err => {
+      console.error('检查管理员状态失败:', err);
+    });
+    
     const unsubscribe = navigation.addListener('focus', () => {
-      if (orgId) checkAdminStatus();
+      if (orgId) {
+        checkAdminStatus().catch(err => {
+          console.error('检查管理员状态失败:', err);
+        });
+      }
     });
     const timer = setInterval(() => setCurrentDate(getBeijingTime()), 1000);
     return () => {
@@ -97,8 +114,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
   }, [orgId]); // loadData 在组件内定义，不需要作为依赖
 
   const loadData = async () => {
-    const organization = await getOrganization(orgId);
-    setOrg(organization);
+    if (!orgId) {
+      setError('未找到单位ID');
+      return;
+    }
+    try {
+      const organization = await getOrganization(orgId);
+      if (!organization) {
+        setError('单位不存在，请重新登录');
+        return;
+      }
+      setOrg(organization);
+      setError(null);
+    } catch (err) {
+      console.error('加载单位数据失败:', err);
+      setError('加载数据失败，请重试');
+      setOrg(null);
+    }
   };
 
   const onRefresh = async () => {
@@ -108,20 +140,32 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
   };
 
   const checkAdminStatus = async () => {
-    if (orgId) {
+    if (!orgId) return;
+    try {
       const adminStatus = await isOrgAdminLoggedIn(orgId);
       setIsAdmin(adminStatus);
+    } catch (err) {
+      console.error('检查管理员状态失败:', err);
+      setIsAdmin(false);
     }
   };
 
   const handleAddRoom = async () => {
     if (!org || !newRoomName.trim()) return;
-    const newRoom: Room = { id: `room_${Date.now()}`, name: newRoomName.trim(), requiredPersons: 2 };
-    const updatedOrg: Organization = { ...org, rooms: [...org.rooms, newRoom] };
-    await saveOrganization(updatedOrg);
-    setOrg(updatedOrg);
-    setNewRoomName('');
-    setShowAddRoomModal(false);
+    try {
+      const newRoom: Room = { id: `room_${Date.now()}`, name: newRoomName.trim(), requiredPersons: 2 };
+      const updatedOrg: Organization = { 
+        ...org, 
+        rooms: [...(org.rooms || []), newRoom] 
+      };
+      await saveOrganization(updatedOrg);
+      setOrg(updatedOrg);
+      setNewRoomName('');
+      setShowAddRoomModal(false);
+    } catch (err) {
+      console.error('添加房间失败:', err);
+      Alert.alert('错误', '添加房间失败，请重试');
+    }
   };
 
   const handleEditRoom = (room: Room) => {
@@ -132,23 +176,64 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
 
   const handleUpdateRoom = async () => {
     if (!org || !editingRoom || !newRoomName.trim()) return;
-    const updatedRooms = org.rooms.map(room => 
-      room.id === editingRoom.id 
-        ? { ...room, name: newRoomName.trim() }
-        : room
-    );
-    const updatedOrg: Organization = { ...org, rooms: updatedRooms };
-    await saveOrganization(updatedOrg);
-    setOrg(updatedOrg);
-    setNewRoomName('');
-    setEditingRoom(null);
-    setShowEditRoomModal(false);
+    try {
+      const updatedRooms = (org.rooms || []).map(room => 
+        room.id === editingRoom.id 
+          ? { ...room, name: newRoomName.trim() }
+          : room
+      );
+      const updatedOrg: Organization = { ...org, rooms: updatedRooms };
+      await saveOrganization(updatedOrg);
+      setOrg(updatedOrg);
+      setNewRoomName('');
+      setEditingRoom(null);
+      setShowEditRoomModal(false);
+    } catch (err) {
+      console.error('更新房间失败:', err);
+      Alert.alert('错误', '更新房间失败，请重试');
+    }
   };
+
+  if (!orgId) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text style={styles.loadingText}>未找到单位ID，请重新登录</Text>
+        <GradientButton
+          title="返回登录"
+          onPress={() => navigation.navigate('Login')}
+          style={{ marginTop: spacing.lg }}
+        />
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.loadingContainer}>
+        <MaterialCommunityIcons name="alert-circle" size={48} color={colors.error} />
+        <Text style={[styles.loadingText, { color: colors.error, marginTop: spacing.md }]}>{error}</Text>
+        <GradientButton
+          title="重试"
+          onPress={() => {
+            setError(null);
+            loadData();
+          }}
+          style={{ marginTop: spacing.lg }}
+        />
+        <GradientButton
+          title="返回登录"
+          variant="secondary"
+          onPress={() => navigation.navigate('Login')}
+          style={{ marginTop: spacing.md }}
+        />
+      </View>
+    );
+  }
 
   if (!org) {
     return (
       <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>{orgId ? '加载中...' : '未找到单位信息'}</Text>
+        <Text style={styles.loadingText}>加载中...</Text>
       </View>
     );
   }
@@ -160,26 +245,45 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
       return;
     }
 
-    Alert.alert('确认删除', `确定要删除房间“${room.name}”吗？\n\n注意：删除房间将同时删除该房间的排班数据。`, [
+    Alert.alert('确认删除', `确定要删除房间"${room.name}"吗？\n\n注意：删除房间将同时删除该房间的排班数据。`, [
       { text: '取消', style: 'cancel' },
       {
         text: '删除',
         style: 'destructive',
         onPress: async () => {
-          const updatedOrg: Organization = {
-            ...org,
-            rooms: org.rooms.filter(r => r.id !== room.id),
-            roomSchedules: (org.roomSchedules || []).filter(rs => rs.roomId !== room.id),
-          };
-          await saveOrganization(updatedOrg);
-          setOrg(updatedOrg);
+          try {
+            const updatedOrg: Organization = {
+              ...org,
+              rooms: (org.rooms || []).filter(r => r.id !== room.id),
+              roomSchedules: (org.roomSchedules || []).filter(rs => rs.roomId !== room.id),
+            };
+            await saveOrganization(updatedOrg);
+            setOrg(updatedOrg);
+          } catch (err) {
+            console.error('删除房间失败:', err);
+            Alert.alert('错误', '删除房间失败，请重试');
+          }
         },
       },
     ]);
   };
 
   const renderRoomCard = (room: Room) => {
-    const dutyInfo = getCurrentDutyInfo(room, org, currentDate);
+    if (!org) return null;
+    
+    let dutyInfo;
+    try {
+      dutyInfo = getCurrentDutyInfo(room, org, currentDate);
+    } catch (err) {
+      console.error('获取值班信息失败:', err);
+      dutyInfo = {
+        roomId: room.id,
+        roomName: room.name,
+        currentShift: null,
+        onDutyPersons: [],
+      };
+    }
+    
     const { currentShift, onDutyPersons } = dutyInfo;
     const isDutyOn = onDutyPersons.length > 0;
 
@@ -293,7 +397,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
             <MaterialCommunityIcons name="plus-circle" size={32} color={colors.primary} />
           </TouchableOpacity>
         </View>
-        {org.rooms.length > 0 ? org.rooms.map(renderRoomCard) : <Text style={styles.emptyText}>请添加值班房间</Text>}
+        {org.rooms && org.rooms.length > 0 ? org.rooms.map(renderRoomCard) : <Text style={styles.emptyText}>请添加值班房间</Text>}
       </ScrollView>
 
       {/* 添加房间模态框 */}

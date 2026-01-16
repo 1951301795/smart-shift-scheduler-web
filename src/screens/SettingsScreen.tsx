@@ -21,7 +21,7 @@ import { getOrganization, saveOrganization, subscribeOrganization, deleteOrganiz
 import { isOrgAdminLoggedIn, loginOrgAdmin, logoutOrgAdmin } from '../utils/auth';
 import { Organization, Person } from '../types';
 import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as XLSX from 'xlsx';
 
 interface SettingsScreenProps {

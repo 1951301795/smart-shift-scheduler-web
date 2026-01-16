@@ -237,9 +237,9 @@ export function getCurrentDutyInfo(
     ) || null;
   }
 
-  const onDutyPersons = currentShift
+  const onDutyPersons = currentShift && currentShift.personIds
     ? (currentShift.personIds
-        .map(id => org.persons.find(p => p.id === id))
+        .map(id => (org.persons || []).find(p => p.id === id))
         .filter(Boolean) as Person[])
     : [];
 
@@ -254,14 +254,17 @@ export function getCurrentDutyInfo(
 // ... (其他辅助函数如 getAllCurrentDutyInfo, calculatePersonStatus, getPersonnelStats 保持不变) ...
 
 export function getAllCurrentDutyInfo(org: Organization, currentTime: Date = new Date()): CurrentDutyInfo[] {
+  if (!org.rooms || org.rooms.length === 0) {
+    return [];
+  }
   return org.rooms.map(room => getCurrentDutyInfo(room, org, currentTime));
 }
 
 export function calculatePersonStatus(personId: string, org: Organization, currentDate: Date = new Date()): PersonStatus {
   const allDutyInfo = getAllCurrentDutyInfo(org, currentDate);
   const isOnDuty = allDutyInfo.some(info => info.onDutyPersons.some(p => p.id === personId));
-  const isOnLeave = isPersonOnLeave(personId, currentDate, org.leaves);
-  const isOnTransfer = isPersonOnTransfer(personId, currentDate, org.leaves);
+  const isOnLeave = isPersonOnLeave(personId, currentDate, org.leaves || []);
+  const isOnTransfer = isPersonOnTransfer(personId, currentDate, org.leaves || []);
   let currentShiftStartTime: Date | undefined, currentShiftEndTime: Date | undefined;
 
   if (isOnDuty) {
@@ -274,8 +277,8 @@ export function calculatePersonStatus(personId: string, org: Organization, curre
 
   // 获取该人员的所有班次（按时间排序）
   const allPersonShifts = (org.roomSchedules || [])
-    .flatMap(rs => rs.shifts)
-    .filter(shift => shift.personIds.includes(personId))
+    .flatMap(rs => rs.shifts || [])
+    .filter(shift => shift.personIds && shift.personIds.includes(personId))
     .map(shift => ({
       ...shift,
       startTime: shift.startTime instanceof Date ? shift.startTime : new Date(shift.startTime),
@@ -315,7 +318,7 @@ export function calculatePersonStatus(personId: string, org: Organization, curre
   let restDay: number | undefined;
 
   // 获取人员信息以检查是否有手动设置的休息起始日期
-  const person = org.persons.find(p => p.id === personId);
+  const person = (org.persons || []).find(p => p.id === personId);
 
   if (allPersonShifts.length > 0) {
     const firstShift = allPersonShifts[0];
@@ -374,15 +377,19 @@ export function calculatePersonStatus(personId: string, org: Organization, curre
 }
 
 export function getAllPersonsStatus(org: Organization, currentDate: Date = new Date()): PersonStatus[] {
+  if (!org.persons || org.persons.length === 0) {
+    return [];
+  }
   return org.persons.map(person => calculatePersonStatus(person.id, org, currentDate));
 }
 
 export function getPersonnelStats(org: Organization, currentDate: Date = new Date()): PersonnelStats {
   const allStatuses = getAllPersonsStatus(org, currentDate);
+  const persons = org.persons || [];
   return {
-    total: org.persons.length,
-    male: org.persons.filter(p => p.gender === 'male').length,
-    female: org.persons.filter(p => p.gender === 'female').length,
+    total: persons.length,
+    male: persons.filter(p => p.gender === 'male').length,
+    female: persons.filter(p => p.gender === 'female').length,
     onDuty: allStatuses.filter(s => s.isOnDuty).length,
     resting: allStatuses.filter(s => s.isResting).length,
     onLeave: allStatuses.filter(s => s.isOnLeave).length,

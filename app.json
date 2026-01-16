@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "智能排班系统",
-    "slug": "smart-shift-scheduler",
+    "slug": "19513",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -28,24 +28,21 @@
     },
     "updates": {
       "enabled": true,
-      "fallbackToCacheTimeout": 0,
-      "url": "https://u.expo.dev/715fc453-b166-4716-9f39-2c15c2a13839"
+      "fallbackToCacheTimeout": 0
     },
-    "runtimeVersion": {
-      "policy": "sdkVersion"
-    },
+    "runtimeVersion": "1.0.0",
     "plugins": [
       "expo-font",
       "expo-updates"
     ],
     "extra": {
       "eas": {
-        "projectId": "715fc453-b166-4716-9f39-2c15c2a13839"
+        "projectId": "70b13ee1-a83d-4afa-a76b-943d20a8f5c4"
       },
       "EXPO_PUBLIC_SUPABASE_URL": "https://eegzkhrnhzhwyvsrxtom.supabase.co",
       "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_nYRz1NbqX97GTTIRSGiljQ_pZf8Urye",
       "EXPO_PUBLIC_PROVIDER": "supabase"
     },
-    "owner": "1951301795"
+    "owner": "1661864449"
   }
 }

@@ -70,7 +70,9 @@ interface PersonStatusScreenProps {
 
 export const PersonStatusScreen: React.FC<PersonStatusScreenProps> = ({ route, navigation }) => {
   const insets = useSafeAreaInsets();
-  const orgId = route.params?.orgId || navigation.getParent()?.getState()?.routes[navigation.getParent()?.getState()?.index || 0]?.params?.orgId;
+  // 改进orgId获取逻辑：优先从route.params获取，然后尝试从父路由获取
+  const orgId = route?.params?.orgId || 
+    (navigation.getParent?.()?.getState?.()?.routes?.[navigation.getParent?.()?.getState?.()?.index || 0]?.params?.orgId);
   const [org, setOrg] = useState<Organization | null>(null);
   const [statuses, setStatuses] = useState<PersonStatus[]>([]);
   const [searchText, setSearchText] = useState('');
@@ -83,39 +85,71 @@ export const PersonStatusScreen: React.FC<PersonStatusScreenProps> = ({ route, n
   const [editingPersonId, setEditingPersonId] = useState<string | null>(null);
   const [newRestDay, setNewRestDay] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (orgId) loadData();
-    checkAdminStatus();
+    if (!orgId) {
+      setError('未找到单位ID，请重新登录');
+      return;
+    }
+    setError(null);
+    loadData().catch(err => {
+      console.error('加载数据失败:', err);
+      setError('加载数据失败，请重试');
+    });
+    checkAdminStatus().catch(err => {
+      console.error('检查管理员状态失败:', err);
+    });
   }, [orgId]);
 
   // 实时订阅组织数据（云端或本地回退）
   useEffect(() => {
     if (!orgId) return;
     let unsub: undefined | (() => void);
+    let isMounted = true;
     (async () => {
       try {
         unsub = await subscribeOrganization(orgId, (o) => {
+          if (!isMounted) return;
           if (o) {
-            setOrg(o);
-            setStatuses(getAllPersonsStatus(o));
+            try {
+              setOrg(o);
+              setStatuses(getAllPersonsStatus(o));
+              setError(null);
+            } catch (err) {
+              console.error('处理组织数据失败:', err);
+              if (isMounted) setError('处理数据失败');
+            }
           } else {
             setOrg(null);
             setStatuses([]);
           }
         });
       } catch (e) {
+        console.error('订阅组织数据失败:', e);
         // 回退到一次性加载
-        loadData();
+        if (isMounted) {
+          loadData().catch(err => {
+            console.error('回退加载失败:', err);
+            setError('加载数据失败，请重试');
+          });
+        }
       }
     })();
-    return () => { if (unsub) unsub(); };
+    return () => {
+      isMounted = false;
+      if (unsub) unsub();
+    };
   }, [orgId]);
 
   const checkAdminStatus = async () => {
-    if (orgId) {
+    if (!orgId) return;
+    try {
       const adminStatus = await isOrgAdminLoggedIn(orgId);
       setIsAdmin(adminStatus);
+    } catch (err) {
+      console.error('检查管理员状态失败:', err);
+      setIsAdmin(false);
     }
   };
 
@@ -131,10 +165,26 @@ export const PersonStatusScreen: React.FC<PersonStatusScreenProps> = ({ route, n
   }, [navigation, orgId]);
 
   const loadData = async () => {
-    const organization = await getOrganization(orgId);
-    if (organization) {
+    if (!orgId) {
+      setError('未找到单位ID');
+      return;
+    }
+    try {
+      const organization = await getOrganization(orgId);
+      if (!organization) {
+        setError('单位不存在，请重新登录');
+        setOrg(null);
+        setStatuses([]);
+        return;
+      }
       setOrg(organization);
       setStatuses(getAllPersonsStatus(organization));
+      setError(null);
+    } catch (err) {
+      console.error('加载单位数据失败:', err);
+      setError('加载数据失败，请重试');
+      setOrg(null);
+      setStatuses([]);
     }
   };
 
@@ -327,6 +377,44 @@ export const PersonStatusScreen: React.FC<PersonStatusScreenProps> = ({ route, n
     setEditingPersonId(null);
     setNewRestDay('');
   };
+
+  if (!orgId) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text style={styles.loadingText}>未找到单位ID，请重新登录</Text>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => navigation.navigate('Login')}
+        >
+          <Text style={styles.retryButtonText}>返回登录</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.loadingContainer}>
+        <MaterialCommunityIcons name="alert-circle" size={48} color={colors.error} />
+        <Text style={[styles.loadingText, { color: colors.error, marginTop: spacing.md }]}>{error}</Text>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => {
+            setError(null);
+            loadData();
+          }}
+        >
+          <Text style={styles.retryButtonText}>重试</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.retryButton, { backgroundColor: colors.backgroundSecondary, marginTop: spacing.md }]}
+          onPress={() => navigation.navigate('Login')}
+        >
+          <Text style={[styles.retryButtonText, { color: colors.text }]}>返回登录</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   if (!org) {
     return <View style={styles.loadingContainer}><Text style={styles.loadingText}>加载中...</Text></View>;
@@ -589,8 +677,20 @@ export const PersonStatusScreen: React.FC<PersonStatusScreenProps> = ({ route, n
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  loadingContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  loadingContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   loadingText: { color: colors.text, fontSize: fontSize.lg },
+  retryButton: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.md,
+    marginTop: spacing.lg,
+  },
+  retryButtonText: {
+    color: colors.text,
+    fontSize: fontSize.md,
+    fontWeight: '600',
+  },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingTop: spacing.xxl, paddingBottom: spacing.lg },
   headerButton: { padding: spacing.sm, minWidth: 60, alignItems: 'center' },
   headerButtonText: { color: colors.primary, fontSize: fontSize.md, fontWeight: '600' },
