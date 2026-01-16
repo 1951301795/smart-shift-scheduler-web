@@ -16,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, spacing, fontSize, borderRadius, shadows } from '../theme/colors';
 import { Card } from '../components/Card';
+import { AppHeader } from '../components/AppHeader';
 import { getOrganization, subscribeOrganization } from '../utils/storage';
 import { Organization, Room, ShiftSlot } from '../types';
 import { generateDailySchedule } from '../utils/shiftAlgorithm';
@@ -275,19 +276,7 @@ export const ScheduleDetailScreen: React.FC<ScheduleDetailScreenProps> = ({
 
   return (
     <LinearGradient colors={colors.gradients.dark} style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
-        </TouchableOpacity>
-        <View style={styles.headerCenter}>
-          <Text style={styles.title}>{room.name}</Text>
-          <Text style={styles.subtitle}>详细排班表</Text>
-        </View>
-        <View style={styles.placeholder} />
-      </View>
+      <AppHeader title={room.name} subtitle="详细排班表" onBack={() => navigation.goBack()} />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -490,34 +479,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: fontSize.lg,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.md,
-  },
-  backButton: {
-    padding: spacing.sm,
-  },
-  headerCenter: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  title: {
-    color: colors.text,
-    fontSize: fontSize.xl,
-    fontWeight: '700',
-  },
-  subtitle: {
-    color: colors.textSecondary,
-    fontSize: fontSize.sm,
-    marginTop: spacing.xs,
-  },
-  placeholder: {
-    width: 40,
-  },
+
   scrollContent: {
     padding: spacing.md,
     paddingBottom: spacing.xxl,

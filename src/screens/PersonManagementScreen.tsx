@@ -12,6 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, spacing, fontSize, borderRadius } from '../theme/colors';
 import { Card } from '../components/Card';
+import { AppHeader } from '../components/AppHeader';
 import { getOrganization, subscribeOrganization } from '../utils/storage';
 import { Organization, Person } from '../types';
 
@@ -103,16 +104,7 @@ export const PersonManagementScreen: React.FC<PersonManagementScreenProps> = ({
 
   return (
     <LinearGradient colors={colors.gradients.dark} style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
-        </TouchableOpacity>
-        <Text style={styles.title}>人员管理</Text>
-        <View style={styles.placeholder} />
-      </View>
+      <AppHeader title="人员管理" onBack={() => navigation.goBack()} />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -170,25 +162,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: fontSize.lg,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.lg,
-  },
-  backButton: {
-    padding: spacing.sm,
-  },
-  title: {
-    color: colors.text,
-    fontSize: fontSize.xl,
-    fontWeight: '700',
-  },
-  placeholder: {
-    width: 40,
-  },
+
   scrollContent: {
     padding: spacing.lg,
   },

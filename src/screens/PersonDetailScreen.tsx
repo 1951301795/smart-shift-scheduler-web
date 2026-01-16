@@ -18,6 +18,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, spacing, fontSize, borderRadius, shadows } from '../theme/colors';
 import { Card } from '../components/Card';
+import { AppHeader } from '../components/AppHeader';
 import { GradientButton } from '../components/GradientButton';
 import { getOrganization, saveOrganization, subscribeOrganization } from '../utils/storage';
 import { Organization, Person, PersonStatus, Leave } from '../types';
@@ -198,6 +199,7 @@ const openLeavePicker = (field: LeavePickerField) => {
     DateTimePickerAndroid.open({
       value: new Date(target),
       mode: isDate ? 'date' : 'time',
+      ...(isDate ? {} : { display: 'clock' }),
       is24Hour: true,
       onChange: (event, date) => {
         if (event.type !== 'set' || !date) return;
@@ -332,13 +334,7 @@ const confirmLeavePicker = () => {
 
   return (
     <LinearGradient colors={colors.gradients.dark} style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
-        </TouchableOpacity>
-        <Text style={styles.title}>人员详情</Text>
-        <View style={styles.placeholder} />
-      </View>
+      <AppHeader title="人员详情" onBack={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* 人员基本信息 */}
@@ -557,10 +553,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   loadingContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   loadingText: { color: colors.text, fontSize: fontSize.lg },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingTop: spacing.xxl, paddingBottom: spacing.lg },
-  backButton: { padding: spacing.sm },
-  title: { color: colors.text, fontSize: fontSize.xl, fontWeight: '700' },
-  placeholder: { width: 40 },
+
   scrollContent: { padding: spacing.lg },
   personCard: { marginBottom: spacing.md },
   personHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

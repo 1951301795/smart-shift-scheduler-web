@@ -17,6 +17,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, spacing, fontSize, borderRadius } from '../theme/colors';
 import { Card } from '../components/Card';
+import { AppHeader } from '../components/AppHeader';
 import { GradientButton } from '../components/GradientButton';
 import { getOrganization, saveOrganization, subscribeOrganization } from '../utils/storage';
 import { isOrgAdminLoggedIn } from '../utils/auth';
@@ -210,6 +211,7 @@ export const AutoScheduleScreen: React.FC<AutoScheduleScreenProps> = ({ route, n
         DateTimePickerAndroid.open({
           value: current,
           mode: 'time',
+          display: 'clock',
           is24Hour: true,
           onChange: (event, date) => {
             if (event.type === 'set' && date) {
@@ -344,13 +346,7 @@ export const AutoScheduleScreen: React.FC<AutoScheduleScreenProps> = ({ route, n
 
   return (
     <LinearGradient colors={colors.gradients.dark} style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
-        </TouchableOpacity>
-        <Text style={styles.title}>自动排班设置</Text>
-        <View style={styles.headerPlaceholder} />
-      </View>
+      <AppHeader title="自动排班设置" onBack={() => navigation.goBack()} />
 
       <ScrollView
         style={styles.scrollView}
@@ -665,17 +661,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingText: { color: colors.text, fontSize: fontSize.lg },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.lg,
-  },
-  backButton: { padding: spacing.sm },
-  headerPlaceholder: { width: 40 },
-  title: { color: colors.text, fontSize: fontSize.xl, fontWeight: 'bold' },
+
   scrollView: { flex: 1 },
   scrollContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
   card: { padding: spacing.lg, gap: spacing.md },

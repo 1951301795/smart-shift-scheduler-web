@@ -15,6 +15,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, spacing, fontSize, borderRadius, shadows } from '../theme/colors';
 
 import { Card } from '../components/Card';
+import { AppHeader } from '../components/AppHeader';
 import { GradientButton } from '../components/GradientButton';
 import { getOrganization, saveOrganization, subscribeOrganization, deleteOrganization } from '../utils/storage';
 import { isOrgAdminLoggedIn, loginOrgAdmin, logoutOrgAdmin } from '../utils/auth';
@@ -363,7 +364,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ route, navigatio
 
       // 读取文件内容（Base64），直接交给 XLSX 解析，避免 atob 在 RN 环境不可用
       const base64 = await FileSystem.readAsStringAsync(file.uri, {
-        encoding: FileSystem.EncodingType.Base64,
+        encoding: (FileSystem as any).EncodingType?.Base64 ?? (FileSystem as any).EncodingType?.base64 ?? ('base64' as any),
       });
 
       // 使用 XLSX 解析 Base64
@@ -516,17 +517,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ route, navigatio
 
   return (
     <View style={styles.container}>
-      {/* 导航栏 */}
-      <View style={styles.navigationBar}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
-        </TouchableOpacity>
-        <Text style={styles.navTitle}>设置</Text>
-        <View style={styles.placeholder} />
-      </View>
+      <AppHeader title="设置" onBack={() => navigation.goBack()} />
 
       <ScrollView style={styles.scrollContainer} contentContainerStyle={styles.scrollContent}>
         {/* 管理员状态 */}
@@ -768,28 +759,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: fontSize.lg,
   },
-  navigationBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    paddingTop: Platform.OS === 'ios' ? 44 : spacing.md,
-    paddingBottom: spacing.md,
-    backgroundColor: colors.background,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.backgroundSecondary,
-  },
-  backButton: {
-    padding: spacing.xs,
-  },
-  navTitle: {
-    fontSize: fontSize.lg,
-    fontWeight: 'bold',
-    color: colors.text,
-  },
-  placeholder: {
-    width: 40,
-  },
+
   scrollContainer: {
     flex: 1,
   },

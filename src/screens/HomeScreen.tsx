@@ -12,13 +12,13 @@ import {
   TextInput,
   Modal,
   Pressable,
-  Animated,
   Platform,
 } from 'react-native';
-import { BlurView } from 'expo-blur';
+
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, spacing, fontSize, borderRadius, shadows } from '../theme/colors';
 import { Card } from '../components/Card';
+import { AppHeader } from '../components/AppHeader';
 import { GradientButton } from '../components/GradientButton';
 import { getOrganization, saveOrganization, subscribeOrganization } from '../utils/storage';
 import { isOrgAdminLoggedIn } from '../utils/auth';
@@ -38,36 +38,7 @@ const getBeijingTime = (): Date => {
   return beijingTime;
 };
 
-// Animated Header Component
-const AnimatedHeader = ({ orgName, scrollY }: { orgName: string; scrollY: Animated.Value }) => {
-  const headerHeight = scrollY.interpolate({
-    inputRange: [0, 100],
-    outputRange: [120, 80],
-    extrapolate: 'clamp',
-  });
 
-  const titleSize = scrollY.interpolate({
-    inputRange: [0, 100],
-    outputRange: [fontSize.xxl, fontSize.lg],
-    extrapolate: 'clamp',
-  });
-
-  const titleOpacity = scrollY.interpolate({
-    inputRange: [0, 50],
-    outputRange: [1, 0],
-    extrapolate: 'clamp',
-  });
-
-  return (
-    <Animated.View style={[styles.headerContainer, { height: headerHeight }]}>
-      <BlurView intensity={90} tint="light" style={StyleSheet.absoluteFill}>
-        <Animated.Text style={[styles.headerTitle, { fontSize: titleSize, opacity: titleOpacity }]}>
-          {orgName}
-        </Animated.Text>
-      </BlurView>
-    </Animated.View>
-  );
-};
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => {
   const orgId = route.params?.orgId || navigation.getParent()?.getState()?.routes[navigation.getParent()?.getState()?.index || 0]?.params?.orgId;
@@ -79,7 +50,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
   const [newRoomName, setNewRoomName] = useState('');
   const [editingRoom, setEditingRoom] = useState<Room | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const scrollY = useRef(new Animated.Value(0)).current;
+  // 
 
   useEffect(() => {
     if (orgId) {
@@ -288,30 +259,28 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
   return (
     <View style={styles.container}>
       {/* 顶部导航栏 */}
-      <View style={styles.navigationBar}>
-        <TouchableOpacity
-          style={styles.switchOrgButton}
-          onPress={() => navigation.navigate('Login')}
-        >
-          <MaterialCommunityIcons name="swap-horizontal" size={20} color={colors.text} />
-          <Text style={styles.switchOrgText}>切换单位</Text>
-        </TouchableOpacity>
-        <Text style={styles.navTitle} numberOfLines={1}>{org.name}</Text>
-        <TouchableOpacity
-          style={styles.settingsButton}
-          onPress={() => navigation.navigate('Settings', { orgId })}
-        >
-          <MaterialCommunityIcons name="cog" size={24} color={colors.text} />
-        </TouchableOpacity>
-      </View>
-
-      <Animated.ScrollView
-        contentContainerStyle={styles.scrollContent}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: false }
+      <AppHeader
+        title={org.name}
+        left={(
+          <TouchableOpacity
+            style={styles.headerIconButton}
+            onPress={() => navigation.navigate('Login')}
+          >
+            <MaterialCommunityIcons name="swap-horizontal" size={22} color="#fff" />
+          </TouchableOpacity>
         )}
-        scrollEventThrottle={16}
+        right={(
+          <TouchableOpacity
+            style={styles.headerIconButton}
+            onPress={() => navigation.navigate('Settings', { orgId })}
+          >
+            <MaterialCommunityIcons name="cog" size={24} color="#fff" />
+          </TouchableOpacity>
+        )}
+      />
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
         <View style={styles.headerContent}>
@@ -374,36 +343,13 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   loadingContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   loadingText: { color: colors.text, fontSize: fontSize.lg },
-  navigationBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  headerIconButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    paddingTop: Platform.OS === 'ios' ? 44 : spacing.md,
-    paddingBottom: spacing.md,
-    backgroundColor: colors.background,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.backgroundSecondary,
-  },
-  navTitle: {
-    fontSize: fontSize.lg,
-    fontWeight: 'bold',
-    color: colors.text,
-  },
-  switchOrgButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    padding: spacing.xs,
-    maxWidth: 120,
-  },
-  switchOrgText: {
-    color: colors.text,
-    fontSize: fontSize.sm,
-    fontWeight: '600',
-  },
-  settingsButton: {
-    padding: spacing.xs,
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
   scrollContent: {
     padding: spacing.md,
@@ -428,7 +374,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   roomCard: {
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
     backgroundColor: colors.card,
   },
   roomHeader: {
@@ -482,13 +428,19 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
   },
   dutyPersonsContainer: {
-    marginBottom: spacing.lg,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
+    marginBottom: spacing.md,
   },
   personRow: {
     flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: spacing.sm,
+    alignItems: 'center',
+    gap: spacing.xs,
+    backgroundColor: colors.backgroundSecondary,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.sm,
   },
   personName: {
     fontSize: fontSize.md,
