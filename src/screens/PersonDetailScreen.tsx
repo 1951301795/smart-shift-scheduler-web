@@ -341,7 +341,7 @@ const confirmLeavePicker = () => {
         <Card gradient glow style={styles.personCard}>
           <View style={styles.personHeader}>
             <View style={styles.avatar}>
-              <MaterialCommunityIcons name="account" size={48} color={colors.primary} />
+              <MaterialCommunityIcons name="account" size={36} color={colors.primary} />
             </View>
             <View style={styles.personInfo}>
               <Text style={styles.personName}>{person.name}</Text>
@@ -368,7 +368,7 @@ const confirmLeavePicker = () => {
         <Card style={styles.statusCard}>
           <Text style={styles.sectionTitle}>当前状态</Text>
           <View style={[styles.statusBanner, { backgroundColor: statusInfo.color + '20' }]}>
-            <MaterialCommunityIcons name={statusInfo.icon as any} size={48} color={statusInfo.color} />
+            <MaterialCommunityIcons name={statusInfo.icon as any} size={36} color={statusInfo.color} />
             <Text style={[styles.statusLabel, { color: statusInfo.color }]}>{statusInfo.label}</Text>
           </View>
           {status.isOnDuty && status.currentShiftStartTime && status.currentShiftEndTime && (
@@ -409,7 +409,7 @@ const confirmLeavePicker = () => {
             onPress={() => openLeaveRequestModal('leave')}
           >
             <LinearGradient colors={colors.gradients.primary} style={styles.actionGradient}>
-              <MaterialCommunityIcons name="beach" size={24} color={colors.text} />
+              <MaterialCommunityIcons name="beach" size={20} color={colors.text} />
               <Text style={styles.actionText}>申请请假</Text>
             </LinearGradient>
           </TouchableOpacity>
@@ -419,7 +419,7 @@ const confirmLeavePicker = () => {
             onPress={() => openLeaveRequestModal('transfer')}
           >
             <LinearGradient colors={colors.gradients.accent} style={styles.actionGradient}>
-              <MaterialCommunityIcons name="calendar-sync" size={24} color={colors.text} />
+              <MaterialCommunityIcons name="calendar-sync" size={20} color={colors.text} />
               <Text style={styles.actionText}>申请调休</Text>
             </LinearGradient>
           </TouchableOpacity>
@@ -554,47 +554,47 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   loadingText: { color: colors.text, fontSize: fontSize.lg },
 
-  scrollContent: { padding: spacing.lg },
-  personCard: { marginBottom: spacing.md },
+  scrollContent: { padding: spacing.md },
+  personCard: { marginBottom: spacing.sm },
   personHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.primary + '30', alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primary + '30', alignItems: 'center', justifyContent: 'center' },
   personInfo: { flex: 1 },
-  personName: { color: colors.text, fontSize: fontSize.xxl, fontWeight: '700', marginBottom: spacing.sm },
+  personName: { color: colors.text, fontSize: fontSize.xl, fontWeight: '700', marginBottom: spacing.xs },
   badgeRow: { flexDirection: 'row', gap: spacing.sm },
-  serialBadge: { backgroundColor: colors.backgroundTertiary, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: borderRadius.sm },
-  serialText: { color: colors.textSecondary, fontSize: fontSize.sm },
+  serialBadge: { backgroundColor: colors.backgroundTertiary, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: borderRadius.sm },
+  serialText: { color: colors.textSecondary, fontSize: fontSize.xs },
   genderBadge: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: borderRadius.sm },
   genderMale: { backgroundColor: colors.primary + '20' },
   genderFemale: { backgroundColor: colors.accent + '20' },
   genderText: { fontSize: fontSize.xs, fontWeight: '600' },
   genderMaleText: { color: colors.primary },
   genderFemaleText: { color: colors.accent },
-  statusCard: { marginBottom: spacing.md },
-  sectionTitle: { color: colors.text, fontSize: fontSize.lg, fontWeight: '600', marginBottom: spacing.md },
-  statusBanner: { alignItems: 'center', padding: spacing.xl, borderRadius: borderRadius.md, marginBottom: spacing.md },
-  statusLabel: { fontSize: fontSize.xl, fontWeight: '700', marginTop: spacing.md },
-  detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, backgroundColor: colors.backgroundTertiary, borderRadius: borderRadius.md },
-  detailText: { color: colors.text, fontSize: fontSize.md, fontWeight: '600' },
-  activeLeaveCard: { marginBottom: spacing.md, backgroundColor: colors.warning + '20', borderWidth: 2, borderColor: colors.warning },
-  activeLeaveHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  activeLeaveTitle: { color: colors.warning, fontSize: fontSize.lg, fontWeight: '600' },
-  activeLeaveItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  statusCard: { marginBottom: spacing.sm },
+  sectionTitle: { color: colors.text, fontSize: fontSize.md, fontWeight: '600', marginBottom: spacing.sm },
+  statusBanner: { alignItems: 'center', padding: spacing.md, borderRadius: borderRadius.md, marginBottom: spacing.sm },
+  statusLabel: { fontSize: fontSize.lg, fontWeight: '700', marginTop: spacing.sm },
+  detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, backgroundColor: colors.backgroundTertiary, borderRadius: borderRadius.md },
+  detailText: { color: colors.text, fontSize: fontSize.sm, fontWeight: '600' },
+  activeLeaveCard: { marginBottom: spacing.sm, backgroundColor: colors.warning + '20', borderWidth: 2, borderColor: colors.warning },
+  activeLeaveHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+  activeLeaveTitle: { color: colors.warning, fontSize: fontSize.md, fontWeight: '600' },
+  activeLeaveItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   activeLeaveInfo: { flex: 1 },
-  activeLeaveType: { color: colors.text, fontSize: fontSize.md, fontWeight: '600', marginBottom: spacing.xs },
-  activeLeaveDate: { color: colors.textSecondary, fontSize: fontSize.sm, marginBottom: spacing.xs },
-  activeLeaveReason: { color: colors.textSecondary, fontSize: fontSize.sm },
-  actionButtons: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.md },
+  activeLeaveType: { color: colors.text, fontSize: fontSize.sm, fontWeight: '600', marginBottom: spacing.xs },
+  activeLeaveDate: { color: colors.textSecondary, fontSize: fontSize.xs, marginBottom: spacing.xs },
+  activeLeaveReason: { color: colors.textSecondary, fontSize: fontSize.xs },
+  actionButtons: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
   actionButton: { flex: 1, borderRadius: borderRadius.md, overflow: 'hidden', ...shadows.medium },
-  actionGradient: { padding: spacing.lg, alignItems: 'center', gap: spacing.sm },
-  actionText: { color: colors.text, fontSize: fontSize.md, fontWeight: '600' },
-  historyCard: { marginBottom: spacing.md },
-  historyItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, backgroundColor: colors.backgroundTertiary, borderRadius: borderRadius.md, marginBottom: spacing.sm },
-  historyIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  actionGradient: { padding: spacing.md, alignItems: 'center', gap: spacing.xs },
+  actionText: { color: colors.text, fontSize: fontSize.sm, fontWeight: '600' },
+  historyCard: { marginBottom: spacing.sm },
+  historyItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, backgroundColor: colors.backgroundTertiary, borderRadius: borderRadius.md, marginBottom: spacing.xs },
+  historyIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   historyInfo: { flex: 1 },
-  historyType: { color: colors.text, fontSize: fontSize.md, fontWeight: '600', marginBottom: spacing.xs },
-  historyDate: { color: colors.textSecondary, fontSize: fontSize.sm, marginBottom: spacing.xs },
-  historyReason: { color: colors.textSecondary, fontSize: fontSize.sm },
-  cancelButton: { padding: spacing.sm },
+  historyType: { color: colors.text, fontSize: fontSize.sm, fontWeight: '600', marginBottom: spacing.xs },
+  historyDate: { color: colors.textSecondary, fontSize: fontSize.xs, marginBottom: spacing.xs },
+  historyReason: { color: colors.textSecondary, fontSize: fontSize.xs },
+  cancelButton: { padding: spacing.xs },
   modalContainer: { flex: 1 },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.7)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: colors.card, borderTopLeftRadius: borderRadius.xl, borderTopRightRadius: borderRadius.xl, padding: spacing.lg, maxHeight: '80%' },

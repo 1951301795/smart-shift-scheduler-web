@@ -294,7 +294,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ route, navigation }) => 
           </TouchableOpacity>
         </View>
         {org.rooms.length > 0 ? org.rooms.map(renderRoomCard) : <Text style={styles.emptyText}>请添加值班房间</Text>}
-      </Animated.ScrollView>
+      </ScrollView>
 
       {/* 添加房间模态框 */}
       <Modal visible={showAddRoomModal} transparent animationType="slide">
@@ -376,6 +376,7 @@ const styles = StyleSheet.create({
   roomCard: {
     marginBottom: spacing.md,
     backgroundColor: colors.card,
+    padding: spacing.sm,
   },
   roomHeader: {
     flexDirection: 'row',
