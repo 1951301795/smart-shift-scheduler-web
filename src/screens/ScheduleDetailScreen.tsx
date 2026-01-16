@@ -11,6 +11,7 @@ import {
   Modal,
   Pressable,
 } from 'react-native';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, spacing, fontSize, borderRadius, shadows } from '../theme/colors';
@@ -304,6 +305,20 @@ export const ScheduleDetailScreen: React.FC<ScheduleDetailScreenProps> = ({
           <TouchableOpacity
             style={styles.dateSelectorButton}
             onPress={() => {
+              if (Platform.OS === 'android') {
+                DateTimePickerAndroid.open({
+                  value: selectedDate,
+                  mode: 'date',
+                  is24Hour: true,
+                  onChange: (event, date) => {
+                    if (event.type === 'set' && date) {
+                      setSelectedDate(normalizeDate(date));
+                    }
+                  },
+                });
+                return;
+              }
+
               console.log('打开日期选择器, 当前选中日期:', selectedDate);
               setDatePickerInitialDate(selectedDate);
               setShowDatePicker(true);
@@ -358,7 +373,7 @@ export const ScheduleDetailScreen: React.FC<ScheduleDetailScreenProps> = ({
         </Card>
 
         {/* 日期选择器 - 滑动选择 */}
-        {showDatePicker && (
+        {Platform.OS !== 'android' && showDatePicker && (
           <Modal
             visible={showDatePicker}
             transparent
@@ -385,7 +400,7 @@ export const ScheduleDetailScreen: React.FC<ScheduleDetailScreenProps> = ({
                     <DateTimePicker
                       value={datePickerInitialDate}
                       mode="date"
-                      display="spinner"
+                      display={Platform.OS === 'android' ? 'default' : 'spinner'}
                       onChange={(event, date) => {
                         if (Platform.OS === 'android') {
                           if (event.type === 'set' && date) {

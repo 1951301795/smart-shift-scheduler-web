@@ -23,7 +23,7 @@ import { getOrganization, saveOrganization, subscribeOrganization } from '../uti
 import { Organization, Person, PersonStatus, Leave } from '../types';
 import { calculatePersonStatus } from '../utils/shiftAlgorithm';
 import { format, addHours } from 'date-fns';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 
 type LeavePickerField = 'startDate' | 'startTime' | 'endDate' | 'endTime';
 
@@ -191,10 +191,63 @@ export const PersonDetailScreen: React.FC<PersonDetailScreenProps> = ({ route, n
   };
 
 const openLeavePicker = (field: LeavePickerField) => {
+  if (Platform.OS === 'android') {
+    const isDate = field === 'startDate' || field === 'endDate';
+    const target = field.startsWith('start') ? leaveStart : leaveEnd;
+
+    DateTimePickerAndroid.open({
+      value: new Date(target),
+      mode: isDate ? 'date' : 'time',
+      is24Hour: true,
+      onChange: (event, date) => {
+        if (event.type !== 'set' || !date) return;
+
+        if (field === 'startDate') {
+          const updated = new Date(leaveStart);
+          updated.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+          setLeaveStart(updated);
+          if (updated >= leaveEnd) setLeaveEnd(addHours(updated, 1));
+          return;
+        }
+
+        if (field === 'startTime') {
+          const updated = new Date(leaveStart);
+          updated.setHours(date.getHours(), date.getMinutes(), 0, 0);
+          setLeaveStart(updated);
+          if (updated >= leaveEnd) setLeaveEnd(addHours(updated, 1));
+          return;
+        }
+
+        if (field === 'endDate') {
+          const updated = new Date(leaveEnd);
+          updated.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+          if (updated <= leaveStart) {
+            setLeaveEnd(addHours(leaveStart, 1));
+          } else {
+            setLeaveEnd(updated);
+          }
+          return;
+        }
+
+        if (field === 'endTime') {
+          const updated = new Date(leaveEnd);
+          updated.setHours(date.getHours(), date.getMinutes(), 0, 0);
+          if (updated <= leaveStart) {
+            setLeaveEnd(addHours(leaveStart, 1));
+          } else {
+            setLeaveEnd(updated);
+          }
+          return;
+        }
+      },
+    });
+
+    return;
+  }
+
   setActivePicker(field);
 
-  // Android 下 DateTimePicker spinner 每次用 new Date() 会导致打开时跳到“今天”并显得弹窗错乱
-  // 这里应该回显当前已选值
+  // 非 Android：继续使用弹窗选择（回显当前已选值）
   if (field === 'startDate') {
     setTempPickerDate(new Date(leaveStart));
   } else if (field === 'endDate') {
@@ -456,7 +509,7 @@ const confirmLeavePicker = () => {
         </KeyboardAvoidingView>
       </Modal>
 
-      <Modal visible={!!activePicker} transparent animationType="fade" onRequestClose={closeLeavePicker}>
+      <Modal visible={Platform.OS !== 'android' && !!activePicker} transparent animationType="fade" onRequestClose={closeLeavePicker}>
         <Pressable style={styles.pickerOverlay} onPress={closeLeavePicker}>
           <Pressable onPress={(e) => e.stopPropagation()}>
             <View style={styles.pickerContent}>
@@ -464,7 +517,7 @@ const confirmLeavePicker = () => {
             <DateTimePicker
               value={tempPickerDate}
               mode={activePicker === 'startDate' || activePicker === 'endDate' ? 'date' : 'time'}
-              display="spinner"
+              display={Platform.OS === 'android' ? 'default' : 'spinner'}
               onChange={(event, date) => {
                 if (Platform.OS === 'android') {
                   if (event.type === 'set' && date) {

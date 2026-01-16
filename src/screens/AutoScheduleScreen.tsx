@@ -12,6 +12,7 @@ import {
   Platform,
   Pressable,
 } from 'react-native';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, spacing, fontSize, borderRadius } from '../theme/colors';
@@ -178,9 +179,8 @@ export const AutoScheduleScreen: React.FC<AutoScheduleScreenProps> = ({ route, n
   };
 
   const openPicker = (field: PickerField) => {
-    setActivePicker(field);
-
     if (field === 'shiftDuration' || field === 'restDuration') {
+      setActivePicker(field);
       setPickerMode('number');
       setTempNumberValue(
         (rule[field] as number | undefined) || (field === 'shiftDuration' ? 2 : 8)
@@ -188,12 +188,45 @@ export const AutoScheduleScreen: React.FC<AutoScheduleScreenProps> = ({ route, n
       return;
     }
 
+    if (Platform.OS === 'android') {
+      if (field === 'startDate' || field === 'endDate') {
+        const current = (rule[field] as Date | undefined) ? new Date(rule[field] as Date) : new Date();
+        DateTimePickerAndroid.open({
+          value: current,
+          mode: 'date',
+          is24Hour: true,
+          onChange: (event, date) => {
+            if (event.type === 'set' && date) {
+              handleValueChange(field, startOfDay(date));
+            }
+          },
+        });
+        return;
+      }
+
+      if (field === 'startTime' || field === 'endTime') {
+        const timeString = (rule[field] as string) || (field === 'startTime' ? '08:00' : '20:00');
+        const current = parse(timeString, 'HH:mm', new Date());
+        DateTimePickerAndroid.open({
+          value: current,
+          mode: 'time',
+          is24Hour: true,
+          onChange: (event, date) => {
+            if (event.type === 'set' && date) {
+              handleValueChange(field, format(date, 'HH:mm'));
+            }
+          },
+        });
+        return;
+      }
+    }
+
+    setActivePicker(field);
+
     const isDateField = field === 'startDate' || field === 'endDate';
     setPickerMode(isDateField ? 'date' : 'time');
 
     if (isDateField) {
-      // Android 下 DateTimePicker spinner 如果每次都用 new Date()，会导致打开时跳到“今天”并产生视觉错乱
-      // 这里应该回显当前已选值（默认当天）
       const current = (rule[field] as Date | undefined) ? new Date(rule[field] as Date) : new Date();
       setTempDateValue(current);
     } else {
@@ -512,7 +545,7 @@ export const AutoScheduleScreen: React.FC<AutoScheduleScreenProps> = ({ route, n
         <GradientButton title="确认生成排班" onPress={generateSchedule} style={styles.footerButton} />
       </View>
 
-      <Modal visible={!!activePicker} transparent animationType="fade" onRequestClose={closePicker}>
+      <Modal visible={Platform.OS !== 'android' && !!activePicker} transparent animationType="fade" onRequestClose={closePicker}>
         <Pressable
           style={styles.modalOverlay}
           onPress={closePicker}
@@ -554,7 +587,7 @@ export const AutoScheduleScreen: React.FC<AutoScheduleScreenProps> = ({ route, n
                     <DateTimePicker
                       value={tempDateValue}
                       mode={pickerMode}
-                      display="spinner"
+                      display={Platform.OS === 'android' ? 'default' : 'spinner'}
                       onChange={(event, date) => {
                         if (Platform.OS === 'android') {
                           if (event.type === 'set' && date) {
